@@ -2,49 +2,64 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://garywong.pro/about/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
+    <loc>https://garywong.pro/tags/ai/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/architecture/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/bgp/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/categories/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/containerlab/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/evpn/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
   </url><url>
-    <loc>https://garywong.pro/tags/ai/</loc>
-    <lastmod>2026-09-27T10:44:00+10:00</lastmod>
+    <loc>https://garywong.pro/posts/ai-agent-network-design-containerlab/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/load-balancing/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/networking/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/posts/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/categories/tech/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/vxlan/</loc>
+    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/about/</loc>
+    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/posts/ai-changed-the-shape-of-the-work/</loc>
     <lastmod>2026-09-27T10:44:00+10:00</lastmod>
   </url><url>
-    <loc>https://garywong.pro/tags/architecture/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
     <loc>https://garywong.pro/tags/automation/</loc>
     <lastmod>2026-09-27T10:57:00+10:00</lastmod>
   </url><url>
-    <loc>https://garywong.pro/categories/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
     <loc>https://garywong.pro/tags/leadership/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/networking/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/posts/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/categories/tech/</loc>
     <lastmod>2026-09-27T10:57:00+10:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/cumulus/</loc>
     <lastmod>2026-09-12T14:00:00+10:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/eve-ng/</loc>
-    <lastmod>2026-09-12T14:00:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/evpn/</loc>
     <lastmod>2026-09-12T14:00:00+10:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/posts/one-fabric-two-network-operating-systems-ai-mcp/</loc>
@@ -56,14 +71,8 @@
     <loc>https://garywong.pro/tags/sonic/</loc>
     <lastmod>2026-09-12T14:00:00+10:00</lastmod>
   </url><url>
-    <loc>https://garywong.pro/tags/vxlan/</loc>
-    <lastmod>2026-09-12T14:00:00+10:00</lastmod>
-  </url><url>
     <loc>https://garywong.pro/posts/tcp-ao-bgp-xe-xr-interop/</loc>
     <lastmod>2026-09-27T10:57:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/containerlab/</loc>
-    <lastmod>2026-05-15T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/posts/cumulus-evpn-vxlan-lab/</loc>
     <lastmod>2026-05-15T00:00:00+00:00</lastmod>

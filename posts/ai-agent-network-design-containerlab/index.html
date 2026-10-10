@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. | Gary Wong&#39;s Blog</title>
+<meta name="keywords" content="networking, AI, architecture, Containerlab, EVPN, VXLAN, BGP, load-balancing">
+<meta name="description" content="A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.">
+<meta name="author" content="Gary Wong">
+<link rel="canonical" href="https://garywong.pro/posts/ai-agent-network-design-containerlab/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.738d3eec7df446f6d9ac6b14ef74552551163505895402395b50d83b2f7312b7.css" integrity="sha256-c40&#43;7H30RvbZrGsU73RVJVEWNQWJVAI5W1DYOy9zErc=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://garywong.pro/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://garywong.pro/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://garywong.pro/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://garywong.pro/apple-touch-icon.png">
+<link rel="mask-icon" href="https://garywong.pro/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://garywong.pro/posts/ai-agent-network-design-containerlab/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="https://garywong.pro/posts/ai-agent-network-design-containerlab/">
+  <meta property="og:site_name" content="Gary Wong&#39;s Blog">
+  <meta property="og:title" content="I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.">
+  <meta property="og:description" content="A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-10-11T10:40:00+11:00">
+    <meta property="article:modified_time" content="2026-10-11T10:40:00+11:00">
+    <meta property="article:tag" content="Networking">
+    <meta property="article:tag" content="AI">
+    <meta property="article:tag" content="Architecture">
+    <meta property="article:tag" content="Containerlab">
+    <meta property="article:tag" content="EVPN">
+    <meta property="article:tag" content="VXLAN">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.">
+  <meta name="twitter:description" content="A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://garywong.pro/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.",
+      "item": "https://garywong.pro/posts/ai-agent-network-design-containerlab/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.",
+  "name": "I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.",
+  "description": "A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.",
+  "keywords": [
+    "networking", "AI", "architecture", "Containerlab", "EVPN", "VXLAN", "BGP", "load-balancing"
+  ],
+  "articleBody": "Some network design questions are easy to settle on a whiteboard. Others survive every meeting because each option sounds plausible until traffic actually moves.\nI recently worked through one of the second kind in my personal lab:\nHow should many isolated cloud tenants receive their own L4/L7 load-balancing service on an EVPN fabric, while sharing the surrounding network platform?\nInstead of asking an AI agent for a recommendation, I asked it to build the competing designs, break them, and show me the evidence.\nAcross roughly three days of conversation, the agent produced a parameterised Containerlab topology, six design variants, automated verification and failure tests, packet captures, five architecture diagrams, and a live demonstration UI. I set the intent, constraints, acceptance criteria, and stopping points. The agent did most of the typing.\nThe interesting result was not that the agent could generate configuration. It was that the lab could prove the agent wrong.\nEverything described here was built independently on a home-lab Ubuntu server using public documentation. It does not describe an employer, customer, or production network. The measurements are functional results from containers on one server—not throughput, hardware, or production benchmarks.\nThe design question The fictional platform gives each tenant a private VRF on an EVPN/VXLAN fabric. The backend hosts use routed point-to-point links to their leaves, with their prefixes advertised as EVPN type-5 routes. There is no stretched tenant VLAN.\nEach tenant needs:\nA public virtual IP that load-balances to private backends The original client address at the backend, using X-Forwarded-For for HTTP or PROXY protocol v2 for TCP Outbound Internet access through NAT, independently sized from inbound load balancing Isolation from every other tenant A failure model that can be tested rather than assumed The service edge in the model combines three roles: VXLAN border, NAT, and SR-MPLS PE. The Internet-facing path is carried through an SR-MPLS core to a peering router.\nThe design questions were less about individual commands than about placement and responsibility:\nShould a load balancer join every tenant VRF, or should tenants share a service VRF? Should load balancers be VTEPs, peer with service leaves, or run as VMs behind a hypervisor network? Which routes must be conditional on health? What really happens when a load balancer—or an entire service leaf—disappears? One generator, six arguments The agent built the alternatives as flags on one topology generator. That mattered. If every option had been a separate hand-built lab, differences in configuration quality could easily be mistaken for architectural differences.\nThe generator varied four things:\nOverlapping or unique tenant addressing Per-tenant or shared load-balancer routing domains A classic multi-node edge or a converged service edge Direct, VTEP, leaf-BGP, or VM attachment The control script could rebuild a variant, run functional checks, freeze a load balancer, remove a service leaf, collect packet captures, and start a read-only UI. Each run wrote structured evidence, including failed and superseded runs.\nThat last point became important. A failed result was not overwritten when a later test passed. It remained available with an explanation of what changed.\nSeparate the front door from the exit One design principle survived every variant: inbound load balancing and outbound NAT should be separate services.\nInbound traffic follows the virtual IP to a load balancer and then to a backend. Backend-originated Internet traffic goes directly to NAT. It never needs to pass through the load-balancer fleet.\nThis allows the two services to scale independently. It also keeps the load balancer away from a role it does not need: being the default gateway for every backend.\nEach load balancer instead source-NATs backend connections to its own owner /32 and advertises that route. The backend reply follows the longest prefix back to the same load balancer. A less-specific blackhole route makes the path fail closed if the owner route disappears.\nOutbound traffic follows a different path and a different sizing model.\nThis was a useful architectural boundary: one public front door per tenant, one shared exit platform, and no accidental dependency between them.\nThe agent’s confident answer was wrong The first major correction concerned ECMP.\nThe agent initially reasoned that multihop eBGP between a load balancer and the service edge would create one ECMP stage. While preparing the rebuild, it caught a problem in its own model: the service leaf still decapsulates VXLAN and makes another forwarding decision.\nThat creates two independent hash points:\nThe edge chooses a service leaf. The service leaf chooses a load balancer. For a true single ECMP stage, the load balancer had to participate as a VTEP so the edge could select it directly.\nThe lab confirmed the distinction. The two-stage option detected load-balancer loss quickly with BFD, but flows could be re-hashed when a leaf left or rejoined the ECMP set. The one-stage VTEP option survived a leaf failure cleanly, although loss detection was slower because that variant relied on the EVPN hold timer rather than multihop BFD.\nThis was exactly the behaviour I wanted from the workflow. The agent’s explanation was not treated as truth. It became a hypothesis that the lab had to support.\nFast convergence is not session high availability The numbers also forced a distinction that design discussions often blur.\nObservation Functional result in this lab Fastest recovery for new connections after an LB freeze about 0.27–0.31 seconds One-stage VTEP recovery after LB loss about 2.5 seconds In-flight sessions on the failed LB all lost Surviving sessions when an LB returned some reset, depending on the variant A small gap for new connections did not mean existing sessions survived. There was no load-balancer state synchronisation in this experiment, so every in-flight session owned by the failed node was lost.\nSome sessions on the surviving node also reset when the failed load balancer returned and changed the ECMP set. Resilient hashing or state synchronisation may improve that behaviour, but neither was tested here.\nThe result is less exciting than a claim of “sub-second HA,” but much more useful: routing convergence, new-flow recovery, and application-session survival are three different tests.\nThe first leaf-failure result was a test artefact One automated run reported a 21-second blackhole after a service leaf was removed.\nThat looked serious, but the evidence did not fit the intended failure model. The virtual router and its veth peers had not detected far-end carrier loss. The container was gone, yet the neighbour-facing interfaces still appeared usable.\nThe test was corrected to model loss of signal on both sides of the failed links. It then produced a different result.\nThe original run was not deleted. It was labelled as a simulator artefact and kept beside the corrected run.\nThis is one of the most valuable lessons from the experiment:\nAutomated testing can repeat an invalid test perfectly. The failure model itself needs review.\nAn agent can make experiments inexpensive, but inexpensive experiments still need engineering judgement.\nShared VRF, never shared VMs The final option used a shared network platform with a dedicated pair of load-balancer VMs for each tenant.\nAll customer load-balancer VMs used two common routing domains:\nPUBLIC for virtual IPs and Internet-facing reachability LBSVC for backend-side connectivity The tenant count did not create more hypervisor VLANs or per-tenant subinterfaces. But tenants did not share load-balancer VMs. A VM failure, noisy neighbour, certificate mistake, or L7 configuration problem remained inside one tenant’s fleet.\nThe attractive simplicity of a shared VRF creates a dangerous fact: the service routing domain can see multiple tenants’ backend routes. Isolation therefore depended on three controls:\nA hub filter allowed each tenant’s owner addresses to reach only that tenant’s backend prefixes. Per-tenant prefix lists on the leaves restricted which VIP and owner routes each VM could announce. A conditional default route was advertised only when the upstream path was genuinely available. The lab did not merely check that these controls existed. It removed or violated them.\nWith the hub filter removed, a load-balancer VM reached another tenant’s backend: three test SYNs got through. With the filter restored, none did. A VM attempted to announce another tenant’s VIP and owner prefix. The per-tenant import policy rejected both. With an unconditional default, a restored leaf blackholed new connections for roughly 31 seconds. With the conditional route, the test observed no failures. That is stronger evidence than reading the intended policy from configuration. Each rule was shown to be necessary by observing the failure without it.\nThe final VM variant passed 38 of 38 automated functional checks twice. It also exposed a capacity consequence: load-balancer-to-backend traffic hairpins through the service edge in both directions. Any real design would need to size that path accordingly.\nTwo audiences, one evidence set The agent also built a small UI over live lab state.\nThe Story view explained the design as four journeys: a request arrives, servers reach the Internet, customers remain separate, and a load balancer fails. It showed live requests and the measured failover results without requiring the viewer to interpret a routing table.\nThe Engineer view exposed routes, BGP, EVPN, SR-MPLS, NAT sessions, HAProxy state, BFD, raw client probes, and the stored evidence from each run.\nBoth views came from the same lab. That matters because an architecture explanation for a stakeholder and a technical review for an engineer should not become two unrelated stories.\nHow I divided the work with the agent I did not ask the agent to “design the network” and return later.\nMy part was to:\nState the intended service and its constraints Choose which alternatives were worth comparing Define what evidence would be persuasive Challenge results that did not make sense Approve rebuilds and scope changes Decide when a result was sufficient—and when another test was needed The agent’s part was to:\nTurn the intent into a parameterised topology and native configurations Rebuild variants consistently Run verification and failure injection Preserve evidence Draw diagrams and build the demonstration UI Correct its implementation when evidence contradicted its explanation Several guardrails kept the workflow controlled:\nDestructive rebuilds required explicit approval. Every command was scoped to this lab; other labs on the host remained untouched. Locks prevented two rebuilds or tests from running at once. Retried remote actions used run-once markers. Credentials and licensed software stayed on the lab host. Results were labelled as lab-proven, inferred, draft, or still to be confirmed. The agent made it cheap to investigate. It did not remove the need to decide what counted as proof.\nWhat this lab proves—and what it does not The experiment demonstrated functional behaviour in a containerised model:\nTenant-specific VIP reachability Client identity preservation at the backend Independent inbound load balancing and outbound NAT Route-policy enforcement against cross-tenant reachability and spoofed announcements Measured new-connection behaviour during selected node and leaf failures The forwarding consequences of one versus two ECMP stages It does not prove:\nThroughput, connection scale, TLS, or WAF performance Hardware forwarding, hashing, BFD timers, or NAT behaviour A production hypervisor or SR-IOV design Integration with a real SDN controller Security approval of the isolation model Session high availability The network appliances used in the lab also include licensed software. The image, licence, licence path, and device configuration are not published. Anyone reproducing the topology would need their own licensed simulator or an open alternative, with the understanding that platform behaviour will differ.\nWhat changed for me I started with a load-balancer placement question. I ended with a better way to examine network architecture.\nThe useful shift was not from engineer to spectator. It was from typing every implementation detail to spending more time on intent, failure models, evidence, and decisions.\nThe AI agent accelerated the work, but its mistakes were part of the result. The ECMP claim needed correction. The first leaf-failure test model was incomplete. UI defects had to be found and fixed. None of that weakens the case for AI-assisted engineering.\nIt defines the case more honestly:\nLet the agent make experiments cheap. Let evidence—not fluency—decide which explanation survives.\nThat is the workflow I want to keep exploring.\n",
+  "wordCount" : "1986",
+  "inLanguage": "en",
+  "datePublished": "2026-10-11T10:40:00+11:00",
+  "dateModified": "2026-10-11T10:40:00+11:00",
+  "author":{
+    "@type": "Person",
+    "name": "Gary Wong"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://garywong.pro/posts/ai-agent-network-design-containerlab/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Gary Wong's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://garywong.pro/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://garywong.pro/" accesskey="h" title="Gary Wong&#39;s Blog (Alt + H)">Gary Wong&#39;s Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://garywong.pro/" title="Home">
+                    <span>Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://garywong.pro/tags/networking/" title="Networking">
+                    <span>Networking</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://garywong.pro/tags/ai/" title="AI">
+                    <span>AI</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://garywong.pro/tags/guqin/" title="Guqin">
+                    <span>Guqin</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://garywong.pro/about/" title="About">
+                    <span>About</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <div class="breadcrumbs"><a href="https://garywong.pro/">Home</a>&nbsp;»&nbsp;<a href="https://garywong.pro/posts/">Posts</a></div>
+    <h1 class="post-title entry-hint-parent">
+      I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.
+    </h1>
+    <div class="post-description">
+      A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.
+    </div>
+    <div class="post-meta"><span title='2026-10-11 10:40:00 +1100 AEDT'>October 11, 2026</span>&nbsp;·&nbsp;<span>10 min</span>&nbsp;·&nbsp;<span>Gary Wong</span>
+
+</div>
+  </header> <div class="toc">
+    <details >
+        <summary accesskey="c" title="(Alt + C)">
+            <span class="details">Table of Contents</span>
+        </summary>
+
+        <div class="inner"><ul>
+                <li>
+                    <a href="#the-design-question" aria-label="The design question">The design question</a></li>
+                <li>
+                    <a href="#one-generator-six-arguments" aria-label="One generator, six arguments">One generator, six arguments</a></li>
+                <li>
+                    <a href="#separate-the-front-door-from-the-exit" aria-label="Separate the front door from the exit">Separate the front door from the exit</a></li>
+                <li>
+                    <a href="#the-agents-confident-answer-was-wrong" aria-label="The agent&rsquo;s confident answer was wrong">The agent&rsquo;s confident answer was wrong</a></li>
+                <li>
+                    <a href="#fast-convergence-is-not-session-high-availability" aria-label="Fast convergence is not session high availability">Fast convergence is not session high availability</a></li>
+                <li>
+                    <a href="#the-first-leaf-failure-result-was-a-test-artefact" aria-label="The first leaf-failure result was a test artefact">The first leaf-failure result was a test artefact</a></li>
+                <li>
+                    <a href="#shared-vrf-never-shared-vms" aria-label="Shared VRF, never shared VMs">Shared VRF, never shared VMs</a></li>
+                <li>
+                    <a href="#two-audiences-one-evidence-set" aria-label="Two audiences, one evidence set">Two audiences, one evidence set</a></li>
+                <li>
+                    <a href="#how-i-divided-the-work-with-the-agent" aria-label="How I divided the work with the agent">How I divided the work with the agent</a></li>
+                <li>
+                    <a href="#what-this-lab-provesand-what-it-does-not" aria-label="What this lab proves—and what it does not">What this lab proves—and what it does not</a></li>
+                <li>
+                    <a href="#what-changed-for-me" aria-label="What changed for me">What changed for me</a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+  <div class="post-content"><p>Some network design questions are easy to settle on a whiteboard. Others survive every meeting because each option sounds plausible until traffic actually moves.</p>
+<p>I recently worked through one of the second kind in my personal lab:</p>
+<blockquote>
+<p><strong>How should many isolated cloud tenants receive their own L4/L7 load-balancing service on an EVPN fabric, while sharing the surrounding network platform?</strong></p>
+</blockquote>
+<p>Instead of asking an AI agent for a recommendation, I asked it to build the competing designs, break them, and show me the evidence.</p>
+<p>Across roughly three days of conversation, the agent produced a parameterised Containerlab topology, six design variants, automated verification and failure tests, packet captures, five architecture diagrams, and a live demonstration UI. I set the intent, constraints, acceptance criteria, and stopping points. The agent did most of the typing.</p>
+<p>The interesting result was not that the agent could generate configuration. It was that the lab could prove the agent wrong.</p>
+<p>Everything described here was built independently on a home-lab Ubuntu server using public documentation. It does not describe an employer, customer, or production network. The measurements are functional results from containers on one server—not throughput, hardware, or production benchmarks.</p>
+<h2 id="the-design-question">The design question<a hidden class="anchor" aria-hidden="true" href="#the-design-question">#</a></h2>
+<p>The fictional platform gives each tenant a private VRF on an EVPN/VXLAN fabric. The backend hosts use routed point-to-point links to their leaves, with their prefixes advertised as EVPN type-5 routes. There is no stretched tenant VLAN.</p>
+<p>Each tenant needs:</p>
+<ul>
+<li>A public virtual IP that load-balances to private backends</li>
+<li>The original client address at the backend, using X-Forwarded-For for HTTP or PROXY protocol v2 for TCP</li>
+<li>Outbound Internet access through NAT, independently sized from inbound load balancing</li>
+<li>Isolation from every other tenant</li>
+<li>A failure model that can be tested rather than assumed</li>
+</ul>
+<p>The service edge in the model combines three roles: VXLAN border, NAT, and SR-MPLS PE. The Internet-facing path is carried through an SR-MPLS core to a peering router.</p>
+<p>The design questions were less about individual commands than about placement and responsibility:</p>
+<ol>
+<li>Should a load balancer join every tenant VRF, or should tenants share a service VRF?</li>
+<li>Should load balancers be VTEPs, peer with service leaves, or run as VMs behind a hypervisor network?</li>
+<li>Which routes must be conditional on health?</li>
+<li>What really happens when a load balancer—or an entire service leaf—disappears?</li>
+</ol>
+<h2 id="one-generator-six-arguments">One generator, six arguments<a hidden class="anchor" aria-hidden="true" href="#one-generator-six-arguments">#</a></h2>
+<p>The agent built the alternatives as flags on one topology generator. That mattered. If every option had been a separate hand-built lab, differences in configuration quality could easily be mistaken for architectural differences.</p>
+<p>The generator varied four things:</p>
+<ul>
+<li>Overlapping or unique tenant addressing</li>
+<li>Per-tenant or shared load-balancer routing domains</li>
+<li>A classic multi-node edge or a converged service edge</li>
+<li>Direct, VTEP, leaf-BGP, or VM attachment</li>
+</ul>
+<p>The control script could rebuild a variant, run functional checks, freeze a load balancer, remove a service leaf, collect packet captures, and start a read-only UI. Each run wrote structured evidence, including failed and superseded runs.</p>
+<p>That last point became important. A failed result was not overwritten when a later test passed. It remained available with an explanation of what changed.</p>
+<h2 id="separate-the-front-door-from-the-exit">Separate the front door from the exit<a hidden class="anchor" aria-hidden="true" href="#separate-the-front-door-from-the-exit">#</a></h2>
+<p>One design principle survived every variant: inbound load balancing and outbound NAT should be separate services.</p>
+<p>Inbound traffic follows the virtual IP to a load balancer and then to a backend. Backend-originated Internet traffic goes directly to NAT. It never needs to pass through the load-balancer fleet.</p>
+<p><a href="ingress-flow.svg"><img alt="Inbound traffic from an Internet client through the service edge and a tenant load-balancer VM to a backend" loading="lazy" src="/posts/ai-agent-network-design-containerlab/ingress-flow.svg"></a></p>
+<p>This allows the two services to scale independently. It also keeps the load balancer away from a role it does not need: being the default gateway for every backend.</p>
+<p>Each load balancer instead source-NATs backend connections to its own <strong>owner /32</strong> and advertises that route. The backend reply follows the longest prefix back to the same load balancer. A less-specific blackhole route makes the path fail closed if the owner route disappears.</p>
+<p>Outbound traffic follows a different path and a different sizing model.</p>
+<p><a href="egress-flow.svg"><img alt="Outbound backend traffic bypassing the load balancer and using the shared NAT edge" loading="lazy" src="/posts/ai-agent-network-design-containerlab/egress-flow.svg"></a></p>
+<p>This was a useful architectural boundary: one public front door per tenant, one shared exit platform, and no accidental dependency between them.</p>
+<h2 id="the-agents-confident-answer-was-wrong">The agent&rsquo;s confident answer was wrong<a hidden class="anchor" aria-hidden="true" href="#the-agents-confident-answer-was-wrong">#</a></h2>
+<p>The first major correction concerned ECMP.</p>
+<p>The agent initially reasoned that multihop eBGP between a load balancer and the service edge would create one ECMP stage. While preparing the rebuild, it caught a problem in its own model: the service leaf still decapsulates VXLAN and makes another forwarding decision.</p>
+<p>That creates two independent hash points:</p>
+<ol>
+<li>The edge chooses a service leaf.</li>
+<li>The service leaf chooses a load balancer.</li>
+</ol>
+<p>For a true single ECMP stage, the load balancer had to participate as a VTEP so the edge could select it directly.</p>
+<p>The lab confirmed the distinction. The two-stage option detected load-balancer loss quickly with BFD, but flows could be re-hashed when a leaf left or rejoined the ECMP set. The one-stage VTEP option survived a leaf failure cleanly, although loss detection was slower because that variant relied on the EVPN hold timer rather than multihop BFD.</p>
+<p>This was exactly the behaviour I wanted from the workflow. The agent&rsquo;s explanation was not treated as truth. It became a hypothesis that the lab had to support.</p>
+<h2 id="fast-convergence-is-not-session-high-availability">Fast convergence is not session high availability<a hidden class="anchor" aria-hidden="true" href="#fast-convergence-is-not-session-high-availability">#</a></h2>
+<p>The numbers also forced a distinction that design discussions often blur.</p>
+<table>
+  <thead>
+      <tr>
+          <th>Observation</th>
+          <th style="text-align: right">Functional result in this lab</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Fastest recovery for new connections after an LB freeze</td>
+          <td style="text-align: right">about 0.27–0.31 seconds</td>
+      </tr>
+      <tr>
+          <td>One-stage VTEP recovery after LB loss</td>
+          <td style="text-align: right">about 2.5 seconds</td>
+      </tr>
+      <tr>
+          <td>In-flight sessions on the failed LB</td>
+          <td style="text-align: right">all lost</td>
+      </tr>
+      <tr>
+          <td>Surviving sessions when an LB returned</td>
+          <td style="text-align: right">some reset, depending on the variant</td>
+      </tr>
+  </tbody>
+</table>
+<p>A small gap for new connections did not mean existing sessions survived. There was no load-balancer state synchronisation in this experiment, so every in-flight session owned by the failed node was lost.</p>
+<p>Some sessions on the surviving node also reset when the failed load balancer returned and changed the ECMP set. Resilient hashing or state synchronisation may improve that behaviour, but neither was tested here.</p>
+<p><a href="failover-story-public.png"><img alt="The lab&rsquo;s story view showing measured load-balancer failure behaviour" loading="lazy" src="/posts/ai-agent-network-design-containerlab/failover-story-public.png"></a></p>
+<p>The result is less exciting than a claim of “sub-second HA,” but much more useful: routing convergence, new-flow recovery, and application-session survival are three different tests.</p>
+<h2 id="the-first-leaf-failure-result-was-a-test-artefact">The first leaf-failure result was a test artefact<a hidden class="anchor" aria-hidden="true" href="#the-first-leaf-failure-result-was-a-test-artefact">#</a></h2>
+<p>One automated run reported a 21-second blackhole after a service leaf was removed.</p>
+<p>That looked serious, but the evidence did not fit the intended failure model. The virtual router and its veth peers had not detected far-end carrier loss. The container was gone, yet the neighbour-facing interfaces still appeared usable.</p>
+<p>The test was corrected to model loss of signal on both sides of the failed links. It then produced a different result.</p>
+<p>The original run was not deleted. It was labelled as a simulator artefact and kept beside the corrected run.</p>
+<p>This is one of the most valuable lessons from the experiment:</p>
+<blockquote>
+<p><strong>Automated testing can repeat an invalid test perfectly. The failure model itself needs review.</strong></p>
+</blockquote>
+<p>An agent can make experiments inexpensive, but inexpensive experiments still need engineering judgement.</p>
+<h2 id="shared-vrf-never-shared-vms">Shared VRF, never shared VMs<a hidden class="anchor" aria-hidden="true" href="#shared-vrf-never-shared-vms">#</a></h2>
+<p>The final option used a shared network platform with a dedicated pair of load-balancer VMs for each tenant.</p>
+<p>All customer load-balancer VMs used two common routing domains:</p>
+<ul>
+<li><strong>PUBLIC</strong> for virtual IPs and Internet-facing reachability</li>
+<li><strong>LBSVC</strong> for backend-side connectivity</li>
+</ul>
+<p>The tenant count did not create more hypervisor VLANs or per-tenant subinterfaces. But tenants did not share load-balancer VMs. A VM failure, noisy neighbour, certificate mistake, or L7 configuration problem remained inside one tenant&rsquo;s fleet.</p>
+<p><a href="vrf-isolation.svg"><img alt="VRF and route-policy structure for dedicated tenant load-balancer VMs on a shared network platform" loading="lazy" src="/posts/ai-agent-network-design-containerlab/vrf-isolation.svg"></a></p>
+<p>The attractive simplicity of a shared VRF creates a dangerous fact: the service routing domain can see multiple tenants&rsquo; backend routes. Isolation therefore depended on three controls:</p>
+<ol>
+<li>A hub filter allowed each tenant&rsquo;s owner addresses to reach only that tenant&rsquo;s backend prefixes.</li>
+<li>Per-tenant prefix lists on the leaves restricted which VIP and owner routes each VM could announce.</li>
+<li>A conditional default route was advertised only when the upstream path was genuinely available.</li>
+</ol>
+<p>The lab did not merely check that these controls existed. It removed or violated them.</p>
+<ul>
+<li>With the hub filter removed, a load-balancer VM reached another tenant&rsquo;s backend: three test SYNs got through. With the filter restored, none did.</li>
+<li>A VM attempted to announce another tenant&rsquo;s VIP and owner prefix. The per-tenant import policy rejected both.</li>
+<li>With an unconditional default, a restored leaf blackholed new connections for roughly 31 seconds. With the conditional route, the test observed no failures.</li>
+</ul>
+<p>That is stronger evidence than reading the intended policy from configuration. Each rule was shown to be necessary by observing the failure without it.</p>
+<p>The final VM variant passed 38 of 38 automated functional checks twice. It also exposed a capacity consequence: load-balancer-to-backend traffic hairpins through the service edge in both directions. Any real design would need to size that path accordingly.</p>
+<h2 id="two-audiences-one-evidence-set">Two audiences, one evidence set<a hidden class="anchor" aria-hidden="true" href="#two-audiences-one-evidence-set">#</a></h2>
+<p>The agent also built a small UI over live lab state.</p>
+<p>The <strong>Story</strong> view explained the design as four journeys: a request arrives, servers reach the Internet, customers remain separate, and a load balancer fails. It showed live requests and the measured failover results without requiring the viewer to interpret a routing table.</p>
+<p>The <strong>Engineer</strong> view exposed routes, BGP, EVPN, SR-MPLS, NAT sessions, HAProxy state, BFD, raw client probes, and the stored evidence from each run.</p>
+<p><a href="options-compared-public.png"><img alt="A comparison of tested architecture variants in the lab&rsquo;s story view" loading="lazy" src="/posts/ai-agent-network-design-containerlab/options-compared-public.png"></a></p>
+<p>Both views came from the same lab. That matters because an architecture explanation for a stakeholder and a technical review for an engineer should not become two unrelated stories.</p>
+<h2 id="how-i-divided-the-work-with-the-agent">How I divided the work with the agent<a hidden class="anchor" aria-hidden="true" href="#how-i-divided-the-work-with-the-agent">#</a></h2>
+<p>I did not ask the agent to “design the network” and return later.</p>
+<p>My part was to:</p>
+<ul>
+<li>State the intended service and its constraints</li>
+<li>Choose which alternatives were worth comparing</li>
+<li>Define what evidence would be persuasive</li>
+<li>Challenge results that did not make sense</li>
+<li>Approve rebuilds and scope changes</li>
+<li>Decide when a result was sufficient—and when another test was needed</li>
+</ul>
+<p>The agent&rsquo;s part was to:</p>
+<ul>
+<li>Turn the intent into a parameterised topology and native configurations</li>
+<li>Rebuild variants consistently</li>
+<li>Run verification and failure injection</li>
+<li>Preserve evidence</li>
+<li>Draw diagrams and build the demonstration UI</li>
+<li>Correct its implementation when evidence contradicted its explanation</li>
+</ul>
+<p>Several guardrails kept the workflow controlled:</p>
+<ul>
+<li>Destructive rebuilds required explicit approval.</li>
+<li>Every command was scoped to this lab; other labs on the host remained untouched.</li>
+<li>Locks prevented two rebuilds or tests from running at once.</li>
+<li>Retried remote actions used run-once markers.</li>
+<li>Credentials and licensed software stayed on the lab host.</li>
+<li>Results were labelled as lab-proven, inferred, draft, or still to be confirmed.</li>
+</ul>
+<p>The agent made it cheap to investigate. It did not remove the need to decide what counted as proof.</p>
+<h2 id="what-this-lab-provesand-what-it-does-not">What this lab proves—and what it does not<a hidden class="anchor" aria-hidden="true" href="#what-this-lab-provesand-what-it-does-not">#</a></h2>
+<p>The experiment demonstrated functional behaviour in a containerised model:</p>
+<ul>
+<li>Tenant-specific VIP reachability</li>
+<li>Client identity preservation at the backend</li>
+<li>Independent inbound load balancing and outbound NAT</li>
+<li>Route-policy enforcement against cross-tenant reachability and spoofed announcements</li>
+<li>Measured new-connection behaviour during selected node and leaf failures</li>
+<li>The forwarding consequences of one versus two ECMP stages</li>
+</ul>
+<p>It does <strong>not</strong> prove:</p>
+<ul>
+<li>Throughput, connection scale, TLS, or WAF performance</li>
+<li>Hardware forwarding, hashing, BFD timers, or NAT behaviour</li>
+<li>A production hypervisor or SR-IOV design</li>
+<li>Integration with a real SDN controller</li>
+<li>Security approval of the isolation model</li>
+<li>Session high availability</li>
+</ul>
+<p>The network appliances used in the lab also include licensed software. The image, licence, licence path, and device configuration are not published. Anyone reproducing the topology would need their own licensed simulator or an open alternative, with the understanding that platform behaviour will differ.</p>
+<h2 id="what-changed-for-me">What changed for me<a hidden class="anchor" aria-hidden="true" href="#what-changed-for-me">#</a></h2>
+<p>I started with a load-balancer placement question. I ended with a better way to examine network architecture.</p>
+<p>The useful shift was not from engineer to spectator. It was from typing every implementation detail to spending more time on intent, failure models, evidence, and decisions.</p>
+<p>The AI agent accelerated the work, but its mistakes were part of the result. The ECMP claim needed correction. The first leaf-failure test model was incomplete. UI defects had to be found and fixed. None of that weakens the case for AI-assisted engineering.</p>
+<p>It defines the case more honestly:</p>
+<blockquote>
+<p><strong>Let the agent make experiments cheap. Let evidence—not fluency—decide which explanation survives.</strong></p>
+</blockquote>
+<p>That is the workflow I want to keep exploring.</p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://garywong.pro/tags/networking/">Networking</a></li>
+      <li><a href="https://garywong.pro/tags/ai/">AI</a></li>
+      <li><a href="https://garywong.pro/tags/architecture/">Architecture</a></li>
+      <li><a href="https://garywong.pro/tags/containerlab/">Containerlab</a></li>
+      <li><a href="https://garywong.pro/tags/evpn/">EVPN</a></li>
+      <li><a href="https://garywong.pro/tags/vxlan/">VXLAN</a></li>
+      <li><a href="https://garywong.pro/tags/bgp/">BGP</a></li>
+      <li><a href="https://garywong.pro/tags/load-balancing/">Load-Balancing</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="next" href="https://garywong.pro/posts/ai-changed-the-shape-of-the-work/">
+    <span class="title">Next »</span>
+    <br>
+    <span>AI Changed the Shape of the Work, Not the Responsibility</span>
+  </a>
+</nav>
+
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on x"
+            href="https://x.com/intent/tweet/?text=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.&amp;url=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f&amp;hashtags=networking%2cAI%2carchitecture%2cContainerlab%2cEVPN%2cVXLAN%2cBGP%2cload-balancing">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f&amp;title=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.&amp;summary=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.&amp;source=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f&title=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on whatsapp"
+            href="https://api.whatsapp.com/send?text=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.%20-%20https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-58.673,127.703c-33.842,-33.881 -78.847,-52.548 -126.798,-52.568c-98.799,0 -179.21,80.405 -179.249,179.234c-0.013,31.593 8.241,62.428 23.927,89.612l-25.429,92.884l95.021,-24.925c26.181,14.28 55.659,21.807 85.658,21.816l0.074,0c98.789,0 179.206,-80.413 179.247,-179.243c0.018,-47.895 -18.61,-92.93 -52.451,-126.81Zm-126.797,275.782l-0.06,0c-26.734,-0.01 -52.954,-7.193 -75.828,-20.767l-5.441,-3.229l-56.386,14.792l15.05,-54.977l-3.542,-5.637c-14.913,-23.72 -22.791,-51.136 -22.779,-79.287c0.033,-82.142 66.867,-148.971 149.046,-148.971c39.793,0.014 77.199,15.531 105.329,43.692c28.128,28.16 43.609,65.592 43.594,105.4c-0.034,82.149 -66.866,148.983 -148.983,148.984Zm81.721,-111.581c-4.479,-2.242 -26.499,-13.075 -30.604,-14.571c-4.105,-1.495 -7.091,-2.241 -10.077,2.241c-2.986,4.483 -11.569,14.572 -14.182,17.562c-2.612,2.988 -5.225,3.364 -9.703,1.12c-4.479,-2.241 -18.91,-6.97 -36.017,-22.23c-13.314,-11.876 -22.304,-26.542 -24.916,-31.026c-2.612,-4.484 -0.279,-6.908 1.963,-9.14c2.016,-2.007 4.48,-5.232 6.719,-7.847c2.24,-2.615 2.986,-4.484 4.479,-7.472c1.493,-2.99 0.747,-5.604 -0.374,-7.846c-1.119,-2.241 -10.077,-24.288 -13.809,-33.256c-3.635,-8.733 -7.327,-7.55 -10.077,-7.688c-2.609,-0.13 -5.598,-0.158 -8.583,-0.158c-2.986,0 -7.839,1.121 -11.944,5.604c-4.105,4.484 -15.675,15.32 -15.675,37.364c0,22.046 16.048,43.342 18.287,46.332c2.24,2.99 31.582,48.227 76.511,67.627c10.685,4.615 19.028,7.371 25.533,9.434c10.728,3.41 20.492,2.929 28.209,1.775c8.605,-1.285 26.499,-10.833 30.231,-21.295c3.732,-10.464 3.732,-19.431 2.612,-21.298c-1.119,-1.869 -4.105,-2.99 -8.583,-5.232Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on telegram"
+            href="https://telegram.me/share/url?text=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.&amp;url=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead. on ycombinator"
+            href="https://news.ycombinator.com/submitlink?t=I%20Asked%20an%20AI%20Agent%20to%20Argue%20With%20My%20Network%20Design.%20It%20Built%20a%20Lab%20Instead.&u=https%3a%2f%2fgarywong.pro%2fposts%2fai-agent-network-design-containerlab%2f">
+            <svg version="1.1" xml:space="preserve" width="30px" height="30px" viewBox="0 0 512 512" fill="currentColor"
+                xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+                <path
+                    d="M449.446 0C483.971 0 512 28.03 512 62.554L512 449.446C512 483.97 483.97 512 449.446 512L62.554 512C28.03 512 0 483.97 0 449.446L0 62.554C0 28.03 28.029 0 62.554 0L449.446 0ZM183.8767 87.9921H121.8427L230.6673 292.4508V424.0079H281.3328V292.4508L390.1575 87.9921H328.1233L256 238.2489z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://garywong.pro/">Gary Wong&#39;s Blog</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'copied!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

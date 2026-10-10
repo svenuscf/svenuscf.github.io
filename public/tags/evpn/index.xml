@@ -6,8 +6,15 @@
     <description>Recent content in EVPN on Gary Wong&#39;s Blog</description>
     <generator>Hugo</generator>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Sep 2026 14:00:00 +1000</lastBuildDate>
+    <lastBuildDate>Sun, 11 Oct 2026 10:40:00 +1100</lastBuildDate>
     <atom:link href="https://garywong.pro/tags/evpn/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.</title>
+      <link>https://garywong.pro/posts/ai-agent-network-design-containerlab/</link>
+      <pubDate>Sun, 11 Oct 2026 10:40:00 +1100</pubDate>
+      <guid>https://garywong.pro/posts/ai-agent-network-design-containerlab/</guid>
+      <description>A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.</description>
+    </item>
     <item>
       <title>I Described the Fabric Once—Then AI Built It on SONiC and Cumulus</title>
       <link>https://garywong.pro/posts/one-fabric-two-network-operating-systems-ai-mcp/</link>

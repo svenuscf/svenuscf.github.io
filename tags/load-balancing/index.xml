@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Load-Balancing on Gary Wong&#39;s Blog</title>
+    <link>https://garywong.pro/tags/load-balancing/</link>
+    <description>Recent content in Load-Balancing on Gary Wong&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 11 Oct 2026 10:40:00 +1100</lastBuildDate>
+    <atom:link href="https://garywong.pro/tags/load-balancing/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>I Asked an AI Agent to Argue With My Network Design. It Built a Lab Instead.</title>
+      <link>https://garywong.pro/posts/ai-agent-network-design-containerlab/</link>
+      <pubDate>Sun, 11 Oct 2026 10:40:00 +1100</pubDate>
+      <guid>https://garywong.pro/posts/ai-agent-network-design-containerlab/</guid>
+      <description>A personal Containerlab experiment in AI-assisted network engineering: six EVPN load-balancer designs, automated failure testing, and the guardrails that kept the evidence honest.</description>
+    </item>
+  </channel>
+</rss>
