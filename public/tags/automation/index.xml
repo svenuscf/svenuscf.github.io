@@ -6,8 +6,15 @@
     <description>Recent content in Automation on Gary Wong&#39;s Blog</description>
     <generator>Hugo</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Sep 2026 10:57:00 +1000</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://garywong.pro/tags/automation/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Revisiting My Multicast Tester: What Counts as a Pass?</title>
+      <link>https://garywong.pro/posts/revisiting-my-multicast-tester/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://garywong.pro/posts/revisiting-my-multicast-tester/</guid>
+      <description>A screenshot-led comparison of a Java Swing multicast tester and mcast-rs, with a network architect&amp;#39;s retrospective on twenty years of software development.</description>
+    </item>
     <item>
       <title>AI Changed the Shape of the Work, Not the Responsibility</title>
       <link>https://garywong.pro/posts/ai-changed-the-shape-of-the-work/</link>

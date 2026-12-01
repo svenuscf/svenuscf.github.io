@@ -6,20 +6,48 @@
     <description>Recent content in Tags on Gary Wong&#39;s Blog</description>
     <generator>Hugo</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 11 Oct 2026 10:40:00 +1100</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://garywong.pro/tags/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>AI</title>
       <link>https://garywong.pro/tags/ai/</link>
-      <pubDate>Sun, 11 Oct 2026 10:40:00 +1100</pubDate>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://garywong.pro/tags/ai/</guid>
       <description>Posts related to Artificial Intelligence, LLMs, and automation in networking.</description>
     </item>
     <item>
       <title>Architecture</title>
       <link>https://garywong.pro/tags/architecture/</link>
-      <pubDate>Sun, 11 Oct 2026 10:40:00 +1100</pubDate>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://garywong.pro/tags/architecture/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Automation</title>
+      <link>https://garywong.pro/tags/automation/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://garywong.pro/tags/automation/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Multicast</title>
+      <link>https://garywong.pro/tags/multicast/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://garywong.pro/tags/multicast/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Networking</title>
+      <link>https://garywong.pro/tags/networking/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://garywong.pro/tags/networking/</guid>
+      <description>Posts about data centre, SD-WAN, automation, and network architecture.</description>
+    </item>
+    <item>
+      <title>Rust</title>
+      <link>https://garywong.pro/tags/rust/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://garywong.pro/tags/rust/</guid>
       <description></description>
     </item>
     <item>
@@ -51,24 +79,10 @@
       <description></description>
     </item>
     <item>
-      <title>Networking</title>
-      <link>https://garywong.pro/tags/networking/</link>
-      <pubDate>Sun, 11 Oct 2026 10:40:00 +1100</pubDate>
-      <guid>https://garywong.pro/tags/networking/</guid>
-      <description>Posts about data centre, SD-WAN, automation, and network architecture.</description>
-    </item>
-    <item>
       <title>VXLAN</title>
       <link>https://garywong.pro/tags/vxlan/</link>
       <pubDate>Sun, 11 Oct 2026 10:40:00 +1100</pubDate>
       <guid>https://garywong.pro/tags/vxlan/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Automation</title>
-      <link>https://garywong.pro/tags/automation/</link>
-      <pubDate>Sun, 27 Sep 2026 10:44:00 +1000</pubDate>
-      <guid>https://garywong.pro/tags/automation/</guid>
       <description></description>
     </item>
     <item>

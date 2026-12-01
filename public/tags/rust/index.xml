@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Rust on Gary Wong&#39;s Blog</title>
+    <link>https://garywong.pro/tags/rust/</link>
+    <description>Recent content in Rust on Gary Wong&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://garywong.pro/tags/rust/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Revisiting My Multicast Tester: What Counts as a Pass?</title>
+      <link>https://garywong.pro/posts/revisiting-my-multicast-tester/</link>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://garywong.pro/posts/revisiting-my-multicast-tester/</guid>
+      <description>A screenshot-led comparison of a Java Swing multicast tester and mcast-rs, with a network architect&amp;#39;s retrospective on twenty years of software development.</description>
+    </item>
+  </channel>
+</rss>

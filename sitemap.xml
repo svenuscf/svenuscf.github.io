@@ -3,15 +3,42 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://garywong.pro/tags/ai/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/architecture/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://garywong.pro/tags/bgp/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
+    <loc>https://garywong.pro/tags/automation/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/categories/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/multicast/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/networking/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/posts/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/posts/revisiting-my-multicast-tester/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/rust/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/categories/tech/</loc>
+    <lastmod>2026-12-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://garywong.pro/tags/bgp/</loc>
     <lastmod>2026-10-11T10:40:00+11:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/containerlab/</loc>
@@ -20,25 +47,10 @@
     <loc>https://garywong.pro/tags/evpn/</loc>
     <lastmod>2026-10-11T10:40:00+11:00</lastmod>
   </url><url>
-    <loc>https://garywong.pro/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
-  </url><url>
     <loc>https://garywong.pro/posts/ai-agent-network-design-containerlab/</loc>
     <lastmod>2026-10-11T10:40:00+11:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/load-balancing/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/networking/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/posts/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/</loc>
-    <lastmod>2026-10-11T10:40:00+11:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/categories/tech/</loc>
     <lastmod>2026-10-11T10:40:00+11:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/vxlan/</loc>
@@ -49,9 +61,6 @@
   </url><url>
     <loc>https://garywong.pro/posts/ai-changed-the-shape-of-the-work/</loc>
     <lastmod>2026-09-27T10:44:00+10:00</lastmod>
-  </url><url>
-    <loc>https://garywong.pro/tags/automation/</loc>
-    <lastmod>2026-09-27T10:57:00+10:00</lastmod>
   </url><url>
     <loc>https://garywong.pro/tags/leadership/</loc>
     <lastmod>2026-09-27T10:57:00+10:00</lastmod>
