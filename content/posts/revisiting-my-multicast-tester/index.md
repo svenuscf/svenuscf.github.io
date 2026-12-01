@@ -12,9 +12,15 @@ draft: false
 
 It’s been a couple of months since my last post. I’ve been busy as the sole network architect at a neocloud provider in the region, moving between design reviews, build planning and the questions that come up when a design has to be built and operated.
 
-I’ve also spent more time building software than I expected. To take stock of how I work now, I went back to a small Java tool I wrote years ago to send multicast traffic and count what arrived. I recently rebuilt it in Rust as a personal project called `mcast-rs`.
+I’ve also spent more time building software than I expected. To take stock of how I work now, I went back to the multicast tester I first wrote in Java about twenty years ago. It began with a requirement from a financial customer. I recently rebuilt it in Rust as a personal project called `mcast-rs`.
 
 I opened both versions and asked myself what evidence I’d have at the end of a run. The difference between the two screens says quite a bit about how my approach has changed.
+
+## Why I built a multicast tester
+
+The customer needed to test whether a network could deliver **one million multicast packets to 1,000 receivers without a single packet missing at any receiver**. For each packet, the gap between its earliest and latest arrival across the receivers had to be **10 milliseconds or less**. A single missing packet or a single packet arriving outside that window would fail the test.
+
+That requirement is why I wanted loss to be obvious on the screen. I built the Java tool to generate a numbered multicast stream and make gaps visible at the receiver as traffic arrived. Measuring the arrival spread across hosts requires receive timestamps, comparable clocks and a bound on measurement uncertainty. That part of the original requirement still motivates the Rust rewrite.
 
 ## The Java version put the receiver in front of me
 
@@ -35,10 +41,6 @@ I then made the sender skip three sequence numbers while continuing to send. The
 *The receiver after the deliberate sequence gap. The original receiver code detected all three missing sequence numbers in the live stream.*
 
 That colour feedback is the part I wanted to keep. I could tell at a glance that traffic was flowing and that something had gone missing along the way.
-
-The problem that prompted the tool was bigger than those two windows. The requirement was to send one million multicast packets to 1,000 receivers. Every receiver had to get every packet. For each packet, the spread between the first and last receiver to see it also had to be within 10 milliseconds.
-
-Those are two separate measurements. Sequence numbers tell me which packets each receiver got. To compare when the same packet arrived at different hosts, I also need receive timestamps, clocks I can compare and a bound on measurement uncertainty. A perfect delivery count answers the first question. The second takes a different setup.
 
 ## Green and red in the Rust rewrite
 
